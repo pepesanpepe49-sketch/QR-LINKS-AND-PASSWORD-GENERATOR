@@ -1,1 +1,219 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Mi Web</title>
 
+  <style>
+  body {
+  font-family: Arial;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  text-align: center;
+  padding: 30px;
+  color: white;
+}
+
+.tools button {
+  margin: 5px;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  background: white;
+  cursor: pointer;
+}
+
+.seccion {
+  background: white;
+  color: black;
+  padding: 20px;
+  border-radius: 20px;
+  display: inline-block;
+  margin-top: 20px;
+}
+.opciones {
+  margin: 10px 0;
+}
+h1 {
+  margin-bottom: 20px;
+}
+
+.tools {
+  margin-bottom: 20px;
+}
+
+.tools button {
+  margin: 5px;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 12px;
+  background: white;
+  cursor: pointer;
+  font-weight: bold;
+  transition: 0.3s;
+}
+
+.tools button:hover {
+  transform: scale(1.05);
+}
+
+.seccion {
+  background: white;
+  color: black;
+  padding: 25px;
+  border-radius: 20px;
+  display: inline-block;
+  margin-top: 20px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+input {
+  padding: 10px;
+  margin: 5px;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+}
+
+button {
+  cursor: pointer;
+}
+  </style>
+
+</head>
+<body>
+
+  <!<h1>Herramientas Online 🚀</h1>
+
+<div class="tools">
+  <button onclick="mostrar('qr')">📱 QR</button>
+  <button onclick="mostrar('password')">🔐 Contraseña</button>
+  <button onclick="mostrar('whatsapp')">💬 WhatsApp</button>
+</div>
+
+<!-- QR -->
+<div id="qr" class="seccion">
+  <h2>Generador QR</h2>
+  <input id="texto" placeholder="Escribe texto o URL">
+  <div id="qrcode"></div>
+</div>
+<div class="opciones">
+  <label>Color:</label>
+  <input type="color" id="color" value="#000000">
+  <button onclick="descargarQR()">Descargar QR</button>
+
+  <label>Logo:</label>
+  <input type="file" id="logo" accept="image/*">
+</div>
+<!-- PASSWORD -->
+<div id="password" class="seccion" style="display:none;">
+  <h2>Contraseña</h2>
+  <button onclick="generarPassword()">Generar</button>
+  <p id="resultadoPassword"></p>
+</div>
+
+<!-- WHATSAPP -->
+<div id="whatsapp" class="seccion" style="display:none;">
+  <h2>WhatsApp</h2>
+  <input id="numero" placeholder="Número">
+  <input id="mensaje" placeholder="Mensaje">
+  <button onclick="generarWhatsApp()">Generar</button>
+  <p id="resultadoWhatsApp"></p>
+</div>
+
+  <script>
+  // CAMBIAR SECCIONES
+function mostrar(seccion) {
+  document.querySelectorAll(".seccion").forEach(div => {
+    div.style.display = "none";
+  });
+
+  document.getElementById(seccion).style.display = "block";
+
+  // limpiar QR
+  document.getElementById("qrcode").innerHTML = "";
+  document.getElementById("texto").value = "";
+}
+
+// QR AUTOMÁTICO
+let qr;
+
+document.getElementById("texto").addEventListener("input", generarQR);
+
+function generarQR() {
+  let texto = document.getElementById("texto").value;
+
+  if (!texto) return;
+
+  let contenedor = document.getElementById("qrcode");
+  contenedor.innerHTML = "";
+
+  let color = document.getElementById("color").value;
+
+qr = new QRCode(contenedor, {
+  text: texto,
+  width: 200,
+  height: 200,
+  colorDark: color,
+  colorLight: "#ffffff"
+});
+
+setTimeout(agregarLogo, 100);
+}
+
+// PASSWORD
+function generarPassword() {
+  let pass = Math.random().toString(36).slice(-10);
+  document.getElementById("resultadoPassword").innerText = pass;
+}
+
+// WHATSAPP
+function generarWhatsApp() {
+  let numero = document.getElementById("numero").value;
+  let mensaje = document.getElementById("mensaje").value;
+
+  let url = `https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`;
+
+  document.getElementById("resultadoWhatsApp").innerHTML =
+    `<a href="${url}" target="_blank">Abrir WhatsApp</a>`;
+}
+function agregarLogo() {
+  let fileInput = document.getElementById("logo");
+  let file = fileInput.files[0];
+
+  if (!file) return;
+
+  let reader = new FileReader();
+
+  reader.onload = function(e) {
+    let img = document.createElement("img");
+    img.src = e.target.result;
+
+    img.style.position = "absolute";
+    img.style.width = "50px";
+    img.style.top = "50%";
+    img.style.left = "50%";
+    img.style.transform = "translate(-50%, -50%)";
+
+    let contenedor = document.getElementById("qrcode");
+    contenedor.style.position = "relative";
+    contenedor.appendChild(img);
+  };
+
+  reader.readAsDataURL(file);
+}
+function descargarQR() {
+  let img = document.querySelector("#qrcode img");
+
+  if (!img) {
+    alert("Primero genera un QR");
+    return;
+  }
+
+  let link = document.createElement("a");
+  link.href = img.src;
+  link.download = "qr.png";
+  link.click();
+}
+document.getElementById("color").addEventListener("input", generarQR);
+  </script>
+
+</body>
+</html>
